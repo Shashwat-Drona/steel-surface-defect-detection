@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lamina · Surface inspection</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="/mark.svg"></head>
+<body>
+<header><div class="wrap top"><div class="brand"><img src="/mark.svg" width="33" height="33">Lamina</div>
+<nav aria-label="Workspace"></nav><span id="connection" class="system">Connecting</span></div></header>
+<main class="wrap"><div id="title"></div><div id="notice" role="alert" hidden></div>
+<section id="inspect">
+<div class="layout">
+<div class="viewer panel">
+<div class="toolbar row"><div class="file"><i data-i="image"></i><b id="filename">Select a sample</b></div>
+<div class="seg" id="modes"><button data-mode="raw">Original</button><button data-mode="boxes" class="chosen">Detection</button><button data-mode="cam">Grad-CAM</button></div></div>
+<div id="stage"><canvas id="photo" aria-label="Inspection image"></canvas>
+<div class="corner" id="dimensions"></div>
+<div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="reset" title="Reset zoom">100%</button><button id="in" aria-label="Zoom in">+</button></div>
+<div id="loading">Reading surface…</div></div>
+<div class="row foot"><span id="guide"></span><button id="png" class="plain"><i data-i="download"></i>PNG</button></div>
+</div>
+<aside class="panel findings"><div id="summary"></div>
+<div class="cut"><div class="row"><label for="threshold">Detection threshold</label><output id="percent">25%</output></div>
+<input type="range" id="threshold" min="5" max="95" value="25" step="1"></div>
+<div id="regions"></div>
+<div class="row assessment"><label for="grade">Operator severity</label><select id="grade"><option>Unassessed</option><option>Minor</option><option>Major</option><option>Critical</option></select></div>
+<div class="actions"><button id="save" class="primary"><i data-i="save"></i>Save inspection</button><button id="report"><i data-i="print"></i>Report</button></div>
+</aside></div>
+<div class="library"><div class="row"><h2>Sample library</h2><select aria-label="Browse all samples" id="catalog"></select></div><div id="rail"></div></div>
+</section>
+<section id="batch" hidden><div class="panel pad"><label id="drop"><i data-i="upload"></i><strong>Select images or drop them here</strong><span>JPEG, PNG or WebP · Up to 100 images, 16 MB each</span><input type="file" hidden multiple id="many" accept="image/jpeg,image/png,image/webp"></label>
+<div class="row tools"><label>Detection threshold <select id="batchLimit"></select></label><button id="runBatch" class="primary" disabled>Run batch</button></div><div id="progress" aria-live="polite"></div></div>
+<div id="batchResult"></div></section>
+<section id="motion" hidden><div class="layout"><div class="panel"><div class="row toolbar"><b id="feedName">Video monitor</b><span class="mono" id="fps">Idle</span></div>
+<div class="monitor"><video playsinline muted hidden id="source"></video><canvas id="screen" hidden></canvas><div id="emptyFeed"><i data-i="video"></i><h2>Choose a video source</h2><p>Process a recording or start your local camera.</p></div></div>
+<div class="row foot"><span id="duration">No video loaded</span><button id="stop" disabled>Stop</button></div></div>
+<aside class="panel pad"><h2>Capture settings</h2><label>Detection threshold <select id="videoLimit"></select></label><p>Recordings are sampled at 5 frames per second. Export includes the overlay without audio.</p>
+<button class="primary wide" id="videoBtn"><i data-i="upload"></i>Open video</button><button id="camera" class="wide"><i data-i="video"></i>Start camera</button>
+<button id="videoDownload" class="wide" hidden>Download WebM</button><button id="videoCSV" class="wide" hidden>Frame data · CSV</button>
+<div class="cut" id="counts">No frames processed</div><p>Counts are per frame. A defect visible across frames can be counted multiple times.</p></aside></div></section>
+<section id="history" hidden><div class="row tools"><input type="search" placeholder="Filter by file or class" aria-label="Filter history" id="filter"><button id="csv"><i data-i="download"></i>Export CSV</button></div><div id="log"></div></section>
+<footer>Steel surface inspection <span>All material decisions require human review. Clean steel is outside the model’s training data.</span></footer>
+</main>
+<input type="file" id="one" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="movie" accept="video/*" hidden>
+<article id="print"></article><div id="toast" role="status" hidden></div>
+<script type="module" src="/main.js"></script></body></html>

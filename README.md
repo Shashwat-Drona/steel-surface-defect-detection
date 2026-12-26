@@ -1,5 +1,26 @@
 # Visual Defect Detection for Manufacturing
 
+## Lamina inspection console
+
+Run `.\run.cmd demo` from this folder to start the FastAPI server and open [Lamina](http://127.0.0.1:8765/). Use `.\run.cmd server` to skip launching a browser. Press Ctrl+C in the terminal to stop the server. The original Streamlit app is still available via `.\run.cmd legacy`.
+
+- **Inspect** an uploaded JPEG, PNG or WebP, or pick a test image. Toggle the detection overlay, original or Grad-CAM. Zoom and drag to inspect small features. Click a region to highlight it. Assign severity manually. Report opens the browser print dialog where you can save a PDF. PNG exports the selected view.
+- **Batch** accepts up to 100 images at a time. Each file may be up to 16 MB and 16 megapixels. Review individual results, export CSV or save successful records together. If browser memory is limited, work in smaller groups.
+- **Video** accepts browser-decodable recordings and webcam input. Use Chrome or Edge and allow camera access only when needed. Recorded files are sampled at 5 FPS. The silent WebM export captures the processing session, so playback duration can vary with hardware. Save the CSV for source frame times. Long captures use browser memory. Stop recording before switching views.
+- **History** stores explicitly saved images, severity and scores in IndexedDB for the current browser profile and address. Saving the same inspection again updates that record. Clearing site data removes local history. CSV does not contain original images. Delete sensitive records when finished.
+
+### Local API
+
+The server binds to 127.0.0.1 only. Do not expose this unauthenticated development service on a network. GET /api/status returns model readiness, device, class names and available test filenames. POST /api/inspect accepts raw image bytes. Add ?frame=true to skip classification and Grad-CAM or ?threshold=0.25 to filter detections. The default API cutoff is 0.05 so the dashboard can change its own threshold instantly. Inspect the schema at /openapi.json.
+
+```powershell
+curl.exe -H "Content-Type: image/jpeg" --data-binary "@data/classification/test/scratches/scratches_172.jpg" "http://127.0.0.1:8765/api/inspect?threshold=0.25"
+```
+
+Each box contains left, top, right, bottom in original pixels, confidence and zero-based class index. Scores follow the classes array. The cam field is a base64 JPEG. Threshold changes affect the detector only. Use `.\run.cmd check` for API, model export and legacy UI checks. The tests require prepared data and trained weights.
+
+[Technical report](docs/inspection-report.md) · [Architecture](docs/architecture.svg) · [Clean surface validation plan](docs/acceptance.md)
+
 ResNet18 predicts one steel surface defect class per image. YOLOv8n locates individual defects. NEU-DET contains no dedicated healthy class, so neither model establishes that a part is defect-free.
 
 ### First run after cloning
@@ -100,7 +121,7 @@ Use the same image sizes for training and evaluation. If training reduced the ba
 
 IoU measures box overlap. AP50 summarizes precision and recall at IoU 0.50. mAP50–95 averages over classes and thresholds from 0.50 through 0.95. Compare image accuracy separately. The benchmark uses YOLO's highest confidence box at confidence ≥0.25 and counts missing predictions as incorrect. A valid secondary defect can disagree with the filename label. Use detection AP to assess localization.
 
-## Demo and export
+## Legacy Streamlit demo and export
 
 ```powershell
 python -m streamlit run app/streamlit_app.py

@@ -14,12 +14,15 @@ if /i "%~1"=="classifier" goto classifier
 if /i "%~1"=="yolo" goto yolo
 if /i "%~1"=="finish" goto finish
 if /i "%~1"=="demo" goto demo
+if /i "%~1"=="server" goto server
+if /i "%~1"=="legacy" goto legacy
 if /i "%~1"=="check" goto check
-echo Usage: .\run.cmd [smoke ^| classifier ^| yolo ^| finish ^| check ^| demo]
+echo Usage: .\run.cmd [smoke ^| classifier ^| yolo ^| finish ^| check ^| demo ^| server ^| legacy]
 exit /b 1
 
 :check
 "%PY%" src\check_exports.py || exit /b 1
+"%PY%" app\check_api.py || exit /b 1
 "%PY%" src\check_demo.py
 exit /b %errorlevel%
 
@@ -43,5 +46,13 @@ exit /b %errorlevel%
 exit /b %errorlevel%
 
 :demo
+"%PY%" app\server.py --open
+exit /b %errorlevel%
+
+:server
+"%PY%" app\server.py
+exit /b %errorlevel%
+
+:legacy
 "%PY%" -m streamlit run app\streamlit_app.py --browser.gatherUsageStats false
 exit /b %errorlevel%
