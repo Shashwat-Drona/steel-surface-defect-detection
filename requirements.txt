@@ -1,0 +1,13 @@
+torch>=2.6
+torchvision>=0.21
+opencv-python
+numpy
+Pillow
+ultralytics>=8.3,<9
+matplotlib
+scikit-learn
+streamlit
+onnx>=1.12,<2
+onnxruntime
+onnxslim
+onnxscript
